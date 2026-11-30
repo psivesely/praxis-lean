@@ -19,6 +19,32 @@ lake exe cache get && lake build
 The build has no `sorry`. For each theorem in the next section, `#print axioms` lists only `propext`,
 `Classical.choice`, and `Quot.sound`.
 
+The development also passes [comparator](https://github.com/leanprover/comparator/tree/v4.33.0), the checker that
+[Lean's reference manual](https://lean-lang.org/doc/reference/4.33.1/ValidatingProofs/) recommends for proofs that may
+be malicious. `Challenge.lean` states the theorems in the next section's table other than `target_failure_bound`, with
+`sorry` in place of the proofs, and is not part of the build above. It copies the predicates `Scheme.Correctness` and
+`Scheme.Extraction` of `Praxis/Main.lean` and imports `Praxis.Lift.Record` and `Praxis.Proofs.Basic`, which comparator
+trusts together with everything they import. `comparator.json` names the five theorems and the three permitted axioms.
+Comparator checks that `Praxis` proves each of these statements exactly as stated, over the same definitions, with no
+axioms beyond the three above, and it replays the proofs in two kernels: Lean's own and
+[nanoda](https://github.com/ammkrn/nanoda_lib), written independently in Rust. `target_failure_bound` is left out
+because it takes the interior results of the proof as hypotheses, which the challenge would have to restate; both
+kernels check it as part of the proof of `Praxis.extraction`.
+
+```bash
+scripts/comparator.sh
+```
+
+Besides Lean, the script needs Bash, Git, curl, `which`, and Rust with Cargo and a system linker. Its first run builds
+pinned versions of comparator, lean4export, and nanoda in `~/.cache/praxis-lean-comparator`, with nanoda's stack raised
+from 32 MiB to 2 GiB because the default overflows on these proofs; the stack size changes no check. The script ends
+with `Your solution is okay!` when every check passes. Comparator runs its builds of `Challenge` and `Praxis`,
+lean4export, and nanoda through `landrun`, which sandboxes them on Linux as far as the kernel's Landlock support allows;
+where `landrun` is not installed, as on macOS, the script has comparator run them without a sandbox. The script is for
+checking a checkout one trusts. For a proof that may be malicious, comparator's guarantee also requires the conditions
+and the `systemd-run` command in [its README](https://github.com/leanprover/comparator/blob/v4.33.0/README.md); one
+condition is that no untrusted code, the proof included, was built in the checking environment before the run.
+
 ## Results
 
 | Paper | Lean | File |

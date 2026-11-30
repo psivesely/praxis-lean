@@ -1,0 +1,13 @@
+{
+    "challenge_module": "Challenge",
+    "solution_module": "Praxis",
+    "theorem_names": [
+        "Praxis.correctness",
+        "Praxis.extraction",
+        "Praxis.Lift.liftHolds",
+        "Praxis.Proofs.Coupling.couple_stopped",
+        "Praxis.Proofs.Coupling.couple_half"
+    ],
+    "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+    "enable_nanoda": true
+}

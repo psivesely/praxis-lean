@@ -28,6 +28,9 @@ linter.tacticAnalysis.introMerge = false
 exponentiation.threshold = 1024
 
 [[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
 name = "Cslib"
 globs = ["Cslib.+"]
 
